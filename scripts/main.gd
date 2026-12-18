@@ -19,6 +19,11 @@ var jhandi_selected: Array[String] = []
 func _ready() -> void:
 	_build_theme()
 	Wallet.balance_changed.connect(_on_balance_changed)
+	var backdrop := RoyalBackdrop.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(backdrop)
+	move_child(backdrop, 0)
 	_build_shell()
 	show_home()
 
@@ -58,6 +63,30 @@ func _build_shell() -> void:
 	header_bg.add_theme_stylebox_override("panel", hdr_style)
 	header_bg.add_child(header)
 	root.add_child(header_bg)
+	var header_margin := MarginContainer.new()
+	header_margin.add_theme_constant_override("margin_left", 18)
+	header_margin.add_theme_constant_override("margin_right", 18)
+	header_margin.add_theme_constant_override("margin_top", 12)
+	header_margin.add_theme_constant_override("margin_bottom", 8)
+	header_bg.remove_child(header)
+	header_margin.add_child(header)
+	header_bg.add_child(header_margin)
+
+	var avatar := Label.new()
+	avatar.text = "M"
+	avatar.custom_minimum_size = Vector2(50, 50)
+	avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	avatar.add_theme_font_size_override("font_size", 21)
+	avatar.add_theme_color_override("font_color", EMERALD_DARK)
+	var avatar_style := StyleBoxFlat.new()
+	avatar_style.bg_color = GOLD
+	avatar_style.corner_radius_top_left = 25
+	avatar_style.corner_radius_top_right = 25
+	avatar_style.corner_radius_bottom_left = 25
+	avatar_style.corner_radius_bottom_right = 25
+	avatar.add_theme_stylebox_override("normal", avatar_style)
+	header.add_child(avatar)
 
 	var title := Label.new()
 	title.text = "RANGMANCH"
@@ -196,8 +225,10 @@ func _claim_reward() -> void:
 
 func _game_card(name: String, description: String, icon: String) -> PanelContainer:
 	var panel := _panel()
+	panel.custom_minimum_size.y = 138
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(row)
 	var emblem := Label.new()
 	emblem.text = icon
@@ -360,6 +391,10 @@ func _build_patti(page: VBoxContainer) -> void:
 	hand_label.add_theme_font_size_override("font_size", 21)
 	hand_label.add_theme_color_override("font_color", IVORY)
 	page.add_child(hand_label)
+	var cards_row := HBoxContainer.new()
+	cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	cards_row.add_theme_constant_override("separation", 10)
+	page.add_child(cards_row)
 	var status := Label.new()
 	status.text = "Place a boot and deal"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -383,16 +418,27 @@ func _build_patti(page: VBoxContainer) -> void:
 		_style_button(button)
 		actions.add_child(button)
 	var pot := wager
+	var round_spent := wager
 	var player_hand: Array[Dictionary] = []
 	var bot_hands: Array[Array] = []
 	deal.pressed.connect(func() -> void:
 		if not Wallet.place_bet(wager, "Teen Patti boot"):
 			_toast("Insufficient virtual points"); return
 		pot = wager * 4
-		player_hand = _deal_cards(3)
-		bot_hands = [_deal_cards(3), _deal_cards(3), _deal_cards(3)]
+		round_spent = wager
+		var deck: Array[Dictionary] = _full_deck()
+		deck.shuffle()
+		player_hand = _deal_cards_from(deck, 3)
+		bot_hands = [_deal_cards_from(deck, 3), _deal_cards_from(deck, 3), _deal_cards_from(deck, 3)]
 		pot_label.text = "POT  ◆ %d" % pot
 		hand_label.text = "Your hand: " + _hand_text(player_hand)
+		for child in cards_row.get_children():
+			child.queue_free()
+		for card in player_hand:
+			var card_view := CardView.new()
+			card_view.card = card
+			card_view.custom_minimum_size = Vector2(130, 178)
+			cards_row.add_child(card_view)
 		status.text = "Blind round • Choose your action"
 		deal.disabled = true
 		fold.disabled = false
@@ -401,15 +447,16 @@ func _build_patti(page: VBoxContainer) -> void:
 	)
 	fold.pressed.connect(func() -> void:
 		status.text = "You packed. Best remaining AI hand wins."
-		Wallet.record_game("Teen Patti", "Pack", wager, -wager)
+		Wallet.record_game("Teen Patti", "Pack", wager, -round_spent)
 		_finish_patti(deal, fold, chaal, show)
 	)
 	chaal.pressed.connect(func() -> void:
 		if not Wallet.place_bet(wager, "Teen Patti chaal"):
 			_toast("Insufficient virtual points"); return
 		pot += wager
+		round_spent += wager
 		pot_label.text = "POT  ◆ %d" % pot
-		status.text = "Seen round • AI actions completed"
+		status.text = "Seen round • AI actions completed: Balanced sees, others play"
 		show.disabled = false
 	)
 	show.pressed.connect(func() -> void:
@@ -424,10 +471,10 @@ func _build_patti(page: VBoxContainer) -> void:
 		if won:
 			Wallet.award(pot, "Teen Patti pot")
 			status.text = "You win! %s" % player_score["name"]
-			Wallet.record_game("Teen Patti", "Show win", wager, pot - wager)
+			Wallet.record_game("Teen Patti", "Show win", wager, pot - round_spent)
 		else:
 			status.text = "AI wins • %s" % best_bot["name"]
-			Wallet.record_game("Teen Patti", "Show loss", wager, -wager)
+			Wallet.record_game("Teen Patti", "Show loss", wager, -round_spent)
 		_finish_patti(deal, fold, chaal, show)
 	)
 
@@ -445,6 +492,14 @@ func _deal_cards(count: int) -> Array[Dictionary]:
 			deck.append({"rank": rank, "suit": suit})
 	deck.shuffle()
 	return deck.slice(0, count)
+
+func _deal_cards_from(deck: Array[Dictionary], count: int) -> Array[Dictionary]:
+	var dealt: Array[Dictionary] = []
+	for i in range(count):
+		if deck.is_empty():
+			break
+		dealt.append(deck.pop_front())
+	return dealt
 
 func _hand_text(hand: Array[Dictionary]) -> String:
 	var ranks := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
@@ -523,11 +578,19 @@ func _build_andar(page: VBoxContainer) -> void:
 	middle_label.add_theme_font_size_override("font_size", 24)
 	middle_label.add_theme_color_override("font_color", GOLD)
 	page.add_child(middle_label)
+	var middle_card := CardView.new()
+	middle_card.custom_minimum_size = Vector2(130, 178)
+	middle_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	page.add_child(middle_card)
 	var deal_label := Label.new()
 	deal_label.text = "Andar: —\nBahar: —"
 	deal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	deal_label.add_theme_color_override("font_color", IVORY)
 	page.add_child(deal_label)
+	var side_cards := HBoxContainer.new()
+	side_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	side_cards.add_theme_constant_override("separation", 12)
+	page.add_child(side_cards)
 	var status := Label.new()
 	status.text = "Choose a side, then deal"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -544,6 +607,8 @@ func _build_andar(page: VBoxContainer) -> void:
 		var deck: Array[Dictionary] = _full_deck()
 		deck.shuffle()
 		var middle: Dictionary = deck.pop_front()
+		middle_card.card = middle
+		middle_card.queue_redraw()
 		var sides: Dictionary = {"Andar": [], "Bahar": []}
 		var winning_side := ""
 		var turns := 0
@@ -553,6 +618,23 @@ func _build_andar(page: VBoxContainer) -> void:
 			sides[side].append(card)
 			deal_label.text = "Andar: " + _hand_text(sides["Andar"]) + "\nBahar: " + _hand_text(sides["Bahar"])
 			middle_label.text = "Middle card: " + _card_text(middle)
+			for child in side_cards.get_children():
+				child.queue_free()
+			for dealt_card in sides["Andar"].slice(maxi(0, sides["Andar"].size() - 4)):
+				var view := CardView.new()
+				view.card = dealt_card
+				view.custom_minimum_size = Vector2(58, 82)
+				side_cards.add_child(view)
+			var divider := Label.new()
+			divider.text = "•"
+			divider.add_theme_font_size_override("font_size", 28)
+			divider.add_theme_color_override("font_color", GOLD)
+			side_cards.add_child(divider)
+			for dealt_card in sides["Bahar"].slice(maxi(0, sides["Bahar"].size() - 4)):
+				var view := CardView.new()
+				view.card = dealt_card
+				view.custom_minimum_size = Vector2(58, 82)
+				side_cards.add_child(view)
 			await get_tree().create_timer(0.16).timeout
 			if int(card["rank"]) == int(middle["rank"]):
 				winning_side = side
@@ -608,6 +690,31 @@ func _build_jhandi(page: VBoxContainer) -> void:
 	dice_label.add_theme_font_size_override("font_size", 22)
 	dice_label.add_theme_color_override("font_color", GOLD)
 	page.add_child(dice_label)
+	var dice_row := HBoxContainer.new()
+	dice_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	dice_row.add_theme_constant_override("separation", 8)
+	page.add_child(dice_row)
+	for i in range(6):
+		var die := Label.new()
+		die.text = "?"
+		die.custom_minimum_size = Vector2(78, 78)
+		die.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		die.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		die.add_theme_font_size_override("font_size", 34)
+		die.add_theme_color_override("font_color", EMERALD_DARK)
+		var die_style := StyleBoxFlat.new()
+		die_style.bg_color = GOLD
+		die_style.border_width_left = 3
+		die_style.border_width_top = 3
+		die_style.border_width_right = 3
+		die_style.border_width_bottom = 3
+		die_style.border_color = IVORY
+		die_style.corner_radius_top_left = 14
+		die_style.corner_radius_top_right = 14
+		die_style.corner_radius_bottom_left = 14
+		die_style.corner_radius_bottom_right = 14
+		die.add_theme_stylebox_override("normal", die_style)
+		dice_row.add_child(die)
 	var roll := Button.new()
 	roll.text = "ROLL SIX DICE"
 	_style_button(roll)
@@ -622,6 +729,9 @@ func _build_jhandi(page: VBoxContainer) -> void:
 		for i in range(6):
 			results.append(symbols[randi_range(0, 5)])
 			dice_label.text = "Rolling  •  " + " ".join(results)
+			for j in range(6):
+				var die_label := dice_row.get_child(j) as Label
+				die_label.text = str(icons[symbols[randi_range(0, 5)]])
 			await get_tree().create_timer(0.12).timeout
 		var dice_text: Array[String] = []
 		var matches := 0
@@ -630,6 +740,8 @@ func _build_jhandi(page: VBoxContainer) -> void:
 			dice_text.append(icons[symbol])
 			if jhandi_selected.has(symbol):
 				matches += 1
+		for i in range(results.size()):
+			(dice_row.get_child(i) as Label).text = str(icons[results[i]])
 		dice_label.text = "  ".join(dice_text)
 		if matches > 0:
 			payout = wager * matches
@@ -640,6 +752,46 @@ func _build_jhandi(page: VBoxContainer) -> void:
 		Wallet.record_game("Jhandi Munda", " + ".join(jhandi_selected), wager, payout - wager)
 		roll.disabled = false
 	)
+
+class RoyalBackdrop:
+	extends Control
+
+	func _ready() -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), EMERALD_DARK)
+		var glow := Color("#1A4A3B")
+		for i in range(14):
+			var y := float(i) * size.y / 13.0
+			draw_line(Vector2(0, y), Vector2(size.x, y), glow, 1)
+		var center := size / 2.0
+		draw_circle(center, min(size.x, size.y) * 0.36, Color(0.11, 0.28, 0.23, 0.32))
+		draw_arc(center, min(size.x, size.y) * 0.30, 0, TAU, 48, GOLD, 2)
+		for i in range(10):
+			var angle := TAU * i / 10.0
+			var p1: Vector2 = center + Vector2(cos(angle), sin(angle)) * min(size.x, size.y) * 0.30
+			var p2: Vector2 = center + Vector2(cos(angle), sin(angle)) * min(size.x, size.y) * 0.34
+			draw_line(p1, p2, Color(GOLD.r, GOLD.g, GOLD.b, 0.45), 2)
+
+class CardView:
+	extends Control
+	var card: Dictionary = {}
+
+	func _ready() -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), IVORY)
+		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), IVORY, false, 3)
+		if card.is_empty():
+			return
+		var ranks := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+		var rank: String = ranks[int(card["rank"])]
+		var suit: String = str(card["suit"])
+		var suit_color := Color("#9F2F32") if suit == "♥" or suit == "♦" else Color("#152823")
+		draw_string(ThemeDB.fallback_font, Vector2(12, 34), rank, HORIZONTAL_ALIGNMENT_LEFT, 40, 24, suit_color)
+		draw_string(ThemeDB.fallback_font, size / 2.0 - Vector2(24, 24), suit, HORIZONTAL_ALIGNMENT_CENTER, 48, 48, suit_color)
 
 func _build_spin(page: VBoxContainer) -> void:
 	var wheel := SpinWheelView.new()
@@ -683,6 +835,7 @@ func _build_spin(page: VBoxContainer) -> void:
 class SpinWheelView:
 	extends Control
 	signal finished
+	var spinning := false
 	var segments: Array[Dictionary] = [
 		{"label": "0x", "multiplier": 0, "weight": 12},
 		{"label": "0.5x", "multiplier": 0, "weight": 12},
@@ -716,6 +869,7 @@ class SpinWheelView:
 		return fallback
 
 	func spin_to(index: int) -> void:
+		spinning = true
 		var segment_angle := TAU / segments.size()
 		var target := TAU * 5.0 + (PI / 2.0 - (index + 0.5) * segment_angle) - fmod(rotation_angle, TAU)
 		var tween := create_tween()
@@ -723,7 +877,15 @@ class SpinWheelView:
 		tween.set_trans(Tween.TRANS_CUBIC)
 		tween.tween_property(self, "rotation_angle", rotation_angle + target, 3.2)
 		tween.tween_callback(queue_redraw)
-		tween.finished.connect(func() -> void: queue_redraw(); finished.emit())
+		tween.finished.connect(func() -> void:
+			spinning = false
+			queue_redraw()
+			finished.emit()
+		)
+
+	func _process(_delta: float) -> void:
+		if spinning:
+			queue_redraw()
 
 	func _draw() -> void:
 		var center: Vector2 = size / 2.0

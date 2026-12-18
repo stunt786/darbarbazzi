@@ -14,6 +14,7 @@ var stats: Dictionary = {
 	"points_earned": 0,
 	"points_spent": 0,
 }
+var last_reward: String = ""
 
 func _ready() -> void:
 	load_data()
@@ -60,10 +61,9 @@ func record_game(game_name: String, prediction: String, wager: int, net_change: 
 
 func daily_reward() -> bool:
 	var date_key: String = Time.get_date_string_from_system()
-	var last_reward: String = str(get_meta("last_reward", ""))
 	if last_reward == date_key:
 		return false
-	set_meta("last_reward", date_key)
+	last_reward = date_key
 	award(200, "Daily reward")
 	save_data()
 	return true
@@ -72,6 +72,7 @@ func reset_progress() -> void:
 	balance = 2500
 	transactions.clear()
 	history.clear()
+	last_reward = ""
 	stats = {"games_played": 0, "wins": 0, "losses": 0, "points_earned": 0, "points_spent": 0}
 	save_data()
 	balance_changed.emit(balance)
@@ -93,6 +94,7 @@ func save_data() -> void:
 			"transactions": transactions,
 			"history": history,
 			"stats": stats,
+			"last_reward": last_reward,
 		}))
 
 func load_data() -> void:
@@ -106,6 +108,17 @@ func load_data() -> void:
 		return
 	var data: Dictionary = parsed
 	balance = int(data.get("balance", 2500))
-	transactions = data.get("transactions", [])
-	history = data.get("history", [])
+	transactions.clear()
+	var saved_transactions: Variant = data.get("transactions", [])
+	if typeof(saved_transactions) == TYPE_ARRAY:
+		for entry in saved_transactions:
+			if typeof(entry) == TYPE_DICTIONARY:
+				transactions.append(entry)
+	history.clear()
+	var saved_history: Variant = data.get("history", [])
+	if typeof(saved_history) == TYPE_ARRAY:
+		for entry in saved_history:
+			if typeof(entry) == TYPE_DICTIONARY:
+				history.append(entry)
 	stats = data.get("stats", stats)
+	last_reward = str(data.get("last_reward", ""))
