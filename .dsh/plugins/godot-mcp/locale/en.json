@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Godot MCP connection",
+    "description": "Connects the local Godot MCP server so the agent can inspect the project and use its scene, project, and editor tools. The MCP server is bundled and requires the configured Godot binary."
+  }
+}

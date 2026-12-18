@@ -46,7 +46,7 @@ func record_game(game_name: String, prediction: String, wager: int, net_change: 
 	stats["games_played"] += 1
 	if net_change > 0:
 		stats["wins"] += 1
-	else:
+	elif net_change < 0:
 		stats["losses"] += 1
 	history.insert(0, {
 		"game": game_name,

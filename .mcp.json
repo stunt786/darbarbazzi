@@ -1,0 +1,19 @@
+{
+	"mcpServers": {
+		"godot": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@coding-solo/godot-mcp"
+			],
+			"tools": [
+				"*"
+			],
+			"env": {
+				"GODOT_PATH": "/usr/local/bin/Godot_v4.8-stable_linux.x86_64",
+				"DEBUG": "true"
+			}
+		}
+	}
+}

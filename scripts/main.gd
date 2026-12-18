@@ -6,6 +6,23 @@ const GOLD := Color("#DDBB72")
 const IVORY := Color("#FFF8E8")
 const SURFACE := Color("#173F34")
 const MUTED_RED := Color("#A84C45")
+const BRAND_ART := preload("res://assets/ui/home/brand_plaque.png")
+const REWARD_ART := preload("res://assets/ui/home/daily_reward_chest.png")
+const PROFILE_ART := preload("res://assets/ui/home/player_portrait.png")
+const SPIN_WHEEL_RIM := preload("res://assets/ui/home/gameplay/spin_wheel_rim.png")
+const SPIN_WHEEL_HUB := preload("res://assets/ui/home/gameplay/spin_wheel_hub.png")
+const GAME_ART := {
+	"Spin Wheel": preload("res://assets/ui/home/game_spin_wheel.png"),
+	"Teen Patti": preload("res://assets/ui/home/game_teen_patti.png"),
+	"Andar Bahar": preload("res://assets/ui/home/game_andar_bahar.png"),
+	"Jhandi Munda": preload("res://assets/ui/home/game_jhandi_munda.png"),
+}
+const NAV_ART := {
+	"home": preload("res://assets/ui/home/extracted/icon_home.png"),
+	"games": preload("res://assets/ui/home/extracted/icon_games.png"),
+	"wallet": preload("res://assets/ui/home/extracted/icon_wallet.png"),
+	"profile": preload("res://assets/ui/home/extracted/icon_trophy.png"),
+}
 
 var content: VBoxContainer
 var header: HBoxContainer
@@ -32,16 +49,23 @@ func _build_theme() -> void:
 	bg.bg_color = EMERALD_DARK
 	add_theme_stylebox_override("panel", bg)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = SURFACE
+	sb.bg_color = Color("#10362B")
 	sb.border_width_left = 2
 	sb.border_width_top = 2
 	sb.border_width_right = 2
 	sb.border_width_bottom = 2
-	sb.border_color = GOLD
-	sb.corner_radius_top_left = 14
-	sb.corner_radius_top_right = 14
-	sb.corner_radius_bottom_left = 14
-	sb.corner_radius_bottom_right = 14
+	sb.border_color = Color("#B9954F")
+	sb.corner_radius_top_left = 18
+	sb.corner_radius_top_right = 18
+	sb.corner_radius_bottom_left = 18
+	sb.corner_radius_bottom_right = 18
+	sb.shadow_color = Color(0, 0, 0, 0.28)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
 	theme = Theme.new()
 	theme.set_stylebox("panel", "Panel", sb)
 
@@ -72,25 +96,16 @@ func _build_shell() -> void:
 	header_margin.add_child(header)
 	header_bg.add_child(header_margin)
 
-	var avatar := Label.new()
-	avatar.text = "M"
+	var avatar := TextureRect.new()
+	avatar.texture = PROFILE_ART
 	avatar.custom_minimum_size = Vector2(50, 50)
-	avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	avatar.add_theme_font_size_override("font_size", 21)
-	avatar.add_theme_color_override("font_color", EMERALD_DARK)
-	var avatar_style := StyleBoxFlat.new()
-	avatar_style.bg_color = GOLD
-	avatar_style.corner_radius_top_left = 25
-	avatar_style.corner_radius_top_right = 25
-	avatar_style.corner_radius_bottom_left = 25
-	avatar_style.corner_radius_bottom_right = 25
-	avatar.add_theme_stylebox_override("normal", avatar_style)
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	header.add_child(avatar)
 
 	var title := Label.new()
-	title.text = "RANGMANCH"
-	title.add_theme_font_size_override("font_size", 24)
+	title.text = "DARBAR BAZZI"
+	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -111,6 +126,7 @@ func _build_shell() -> void:
 	for item in [["HOME", "home"], ["GAMES", "games"], ["WALLET", "wallet"], ["PROFILE", "profile"]]:
 		var button := Button.new()
 		button.text = item[0]
+		button.icon = _scaled_icon(NAV_ART[item[1]], 32)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(func() -> void:
 			if item[1] == "home":
@@ -129,6 +145,16 @@ func _build_shell() -> void:
 func _on_balance_changed(_value: int) -> void:
 	if is_instance_valid(balance_label):
 		balance_label.text = "◆ %d" % Wallet.balance
+
+func _scaled_icon(source: Texture2D, max_size: int) -> Texture2D:
+	var image := source.get_image()
+	var scale_factor: float = float(max_size) / float(maxi(image.get_width(), image.get_height()))
+	image.resize(
+		maxi(1, roundi(image.get_width() * scale_factor)),
+		maxi(1, roundi(image.get_height() * scale_factor)),
+		Image.INTERPOLATE_LANCZOS
+	)
+	return ImageTexture.create_from_image(image)
 
 func _clear_content() -> void:
 	for child in game_content.get_children():
@@ -181,7 +207,13 @@ func _style_button(button: Button, primary: bool = true) -> void:
 	normal.corner_radius_bottom_left = 10
 	normal.corner_radius_bottom_right = 10
 	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", normal)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#F2D28A") if primary else Color("#1A5443")
+	hover.border_color = Color("#FFF0C0")
+	button.add_theme_stylebox_override("hover", hover)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#C89D4F") if primary else Color("#0A2A22")
+	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_color_override("font_color", EMERALD_DARK if primary else IVORY)
 	button.add_theme_font_size_override("font_size", 16)
 	button.custom_minimum_size.y = 54
@@ -189,19 +221,39 @@ func _style_button(button: Button, primary: bool = true) -> void:
 func show_home() -> void:
 	selected_game = ""
 	_clear_content()
-	var page := _make_page("Royal Lobby")
+	var page := _make_page("YOUR ROYAL LOBBY")
+	var brand := TextureRect.new()
+	brand.texture = BRAND_ART
+	brand.custom_minimum_size = Vector2(400, 220)
+	brand.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	page.add_child(brand)
+
 	var reward := _panel()
 	var reward_box := HBoxContainer.new()
 	reward_box.add_theme_constant_override("separation", 12)
 	reward.add_child(reward_box)
+	var reward_icon := TextureRect.new()
+	reward_icon.texture = REWARD_ART
+	reward_icon.custom_minimum_size = Vector2(72, 72)
+	reward_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	reward_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	reward_box.add_child(reward_icon)
+	var reward_copy := VBoxContainer.new()
+	reward_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reward_box.add_child(reward_copy)
 	var reward_text := Label.new()
-	reward_text.text = "Daily Darbar Reward\nClaim 200 virtual points"
-	reward_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	reward_text.add_theme_color_override("font_color", IVORY)
-	reward_box.add_child(reward_text)
+	reward_text.text = "DAILY DARBAR REWARD"
+	reward_text.add_theme_font_size_override("font_size", 16)
+	reward_text.add_theme_color_override("font_color", GOLD)
+	reward_copy.add_child(reward_text)
+	var reward_subtitle := Label.new()
+	reward_subtitle.text = "Claim 200 virtual points"
+	reward_subtitle.add_theme_color_override("font_color", IVORY)
+	reward_copy.add_child(reward_subtitle)
 	var claim := Button.new()
 	claim.text = "CLAIM"
-	claim.custom_minimum_size = Vector2(120, 54)
+	claim.custom_minimum_size = Vector2(104, 52)
 	claim.pressed.connect(_claim_reward)
 	_style_button(claim)
 	reward_box.add_child(claim)
@@ -213,9 +265,31 @@ func show_home() -> void:
 	featured.add_theme_color_override("font_color", GOLD)
 	page.add_child(featured)
 
-	for game in [["Spin Wheel", "Fortune & fate", "SPIN"], ["Teen Patti", "Three-card royal table", "PATTI"], ["Andar Bahar", "Classic dealer duel", "DARBAR"], ["Jhandi Munda", "Six dice, one symbol", "DICE"]]:
-		var card := _game_card(game[0], game[1], game[2])
-		page.add_child(card)
+	var games_grid := GridContainer.new()
+	games_grid.columns = 2
+	games_grid.add_theme_constant_override("h_separation", 12)
+	games_grid.add_theme_constant_override("v_separation", 12)
+	page.add_child(games_grid)
+	for game in [["Spin Wheel", "Fortune & fate"], ["Teen Patti", "Three-card royal table"], ["Andar Bahar", "Classic dealer duel"], ["Jhandi Munda", "Six dice, one symbol"]]:
+		games_grid.add_child(_game_card(game[0], game[1]))
+
+	var record := _panel()
+	var record_row := HBoxContainer.new()
+	record_row.add_theme_constant_override("separation", 14)
+	record.add_child(record_row)
+	var crown := TextureRect.new()
+	crown.texture = preload("res://assets/ui/home/extracted/icon_crown.png")
+	crown.custom_minimum_size = Vector2(54, 54)
+	crown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	record_row.add_child(crown)
+	var record_text := Label.new()
+	record_text.text = "ROYAL RECORD\n%d games played  •  %d wins" % [Wallet.stats["games_played"], Wallet.stats["wins"]]
+	record_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	record_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	record_text.add_theme_color_override("font_color", IVORY)
+	record_row.add_child(record_text)
+	page.add_child(record)
 
 func _claim_reward() -> void:
 	if Wallet.daily_reward():
@@ -223,51 +297,36 @@ func _claim_reward() -> void:
 	else:
 		_toast("Today's reward is already claimed")
 
-func _game_card(name: String, description: String, icon: String) -> PanelContainer:
+func _game_card(name: String, description: String) -> PanelContainer:
 	var panel := _panel()
-	panel.custom_minimum_size.y = 138
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(row)
-	var emblem := Label.new()
-	emblem.text = icon
-	emblem.custom_minimum_size = Vector2(92, 92)
-	emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	emblem.add_theme_font_size_override("font_size", 19)
-	emblem.add_theme_color_override("font_color", GOLD)
-	var emblem_style := StyleBoxFlat.new()
-	emblem_style.bg_color = EMERALD_DARK
-	emblem_style.border_width_left = 2
-	emblem_style.border_width_top = 2
-	emblem_style.border_width_right = 2
-	emblem_style.border_width_bottom = 2
-	emblem_style.border_color = GOLD
-	emblem_style.corner_radius_top_left = 46
-	emblem_style.corner_radius_top_right = 46
-	emblem_style.corner_radius_bottom_left = 46
-	emblem_style.corner_radius_bottom_right = 46
-	emblem.add_theme_stylebox_override("normal", emblem_style)
-	row.add_child(emblem)
-	var text_box := VBoxContainer.new()
-	text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size = Vector2(300, 238)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 5)
+	panel.add_child(box)
+	var art := TextureRect.new()
+	art.texture = GAME_ART[name]
+	art.custom_minimum_size = Vector2(0, 126)
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	box.add_child(art)
 	var title := Label.new()
 	title.text = name
-	title.add_theme_font_size_override("font_size", 21)
-	title.add_theme_color_override("font_color", IVORY)
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var desc := Label.new()
-	desc.text = description + "\nMin. bet: 50"
-	desc.add_theme_color_override("font_color", GOLD)
-	text_box.add_child(title)
-	text_box.add_child(desc)
-	row.add_child(text_box)
+	desc.text = description
+	desc.add_theme_font_size_override("font_size", 13)
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc.add_theme_color_override("font_color", IVORY)
+	box.add_child(title)
+	box.add_child(desc)
 	var play := Button.new()
-	play.text = "PLAY"
-	play.custom_minimum_size = Vector2(96, 54)
+	play.text = "PLAY  ›"
+	play.custom_minimum_size.y = 42
 	play.pressed.connect(func() -> void: open_game(name))
 	_style_button(play)
-	row.add_child(play)
+	box.add_child(play)
 	return panel
 
 func show_games() -> void:
@@ -359,7 +418,12 @@ func _wager_row(page: VBoxContainer) -> HBoxContainer:
 	for amount in [50, 100, 250, 500]:
 		var button := Button.new()
 		button.text = str(amount)
-		button.pressed.connect(func() -> void: wager = amount)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(func() -> void:
+			wager = amount
+			for wager_button in row.get_children():
+				_style_button(wager_button as Button, int((wager_button as Button).text) == wager)
+		)
 		_style_button(button, amount == wager)
 		row.add_child(button)
 	page.add_child(row)
@@ -666,6 +730,14 @@ func _build_jhandi(page: VBoxContainer) -> void:
 	_wager_row(page)
 	var symbols: Array[String] = ["Jhandi", "Munda", "Heart", "Diamond", "Club", "Spade"]
 	var icons: Dictionary = {"Jhandi": "◆", "Munda": "●", "Heart": "♥", "Diamond": "♦", "Club": "♣", "Spade": "♠"}
+	var symbol_art: Dictionary = {
+		"Jhandi": preload("res://assets/ui/home/extracted/die_flag.png"),
+		"Munda": preload("res://assets/ui/home/extracted/die_crown.png"),
+		"Heart": preload("res://assets/ui/home/extracted/die_heart.png"),
+		"Diamond": preload("res://assets/ui/home/extracted/die_diamond.png"),
+		"Club": preload("res://assets/ui/home/extracted/die_club.png"),
+		"Spade": preload("res://assets/ui/home/extracted/die_spade.png"),
+	}
 	var grid := GridContainer.new()
 	grid.columns = 3
 	page.add_child(grid)
@@ -673,6 +745,7 @@ func _build_jhandi(page: VBoxContainer) -> void:
 	for symbol in symbols:
 		var button := Button.new()
 		button.text = "%s\n%s" % [icons[symbol], symbol]
+		button.icon = _scaled_icon(symbol_art[symbol], 48)
 		button.custom_minimum_size = Vector2(180, 88)
 		button.pressed.connect(func() -> void:
 			if jhandi_selected.has(symbol):
@@ -761,18 +834,9 @@ class RoyalBackdrop:
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), EMERALD_DARK)
-		var glow := Color("#1A4A3B")
-		for i in range(14):
-			var y := float(i) * size.y / 13.0
-			draw_line(Vector2(0, y), Vector2(size.x, y), glow, 1)
 		var center := size / 2.0
-		draw_circle(center, min(size.x, size.y) * 0.36, Color(0.11, 0.28, 0.23, 0.32))
-		draw_arc(center, min(size.x, size.y) * 0.30, 0, TAU, 48, GOLD, 2)
-		for i in range(10):
-			var angle := TAU * i / 10.0
-			var p1: Vector2 = center + Vector2(cos(angle), sin(angle)) * min(size.x, size.y) * 0.30
-			var p2: Vector2 = center + Vector2(cos(angle), sin(angle)) * min(size.x, size.y) * 0.34
-			draw_line(p1, p2, Color(GOLD.r, GOLD.g, GOLD.b, 0.45), 2)
+		draw_circle(center, min(size.x, size.y) * 0.38, Color(0.08, 0.22, 0.17, 0.18))
+		draw_arc(center, min(size.x, size.y) * 0.32, 0, TAU, 64, Color(GOLD.r, GOLD.g, GOLD.b, 0.06), 1)
 
 class CardView:
 	extends Control
@@ -794,41 +858,69 @@ class CardView:
 		draw_string(ThemeDB.fallback_font, size / 2.0 - Vector2(24, 24), suit, HORIZONTAL_ALIGNMENT_CENTER, 48, 48, suit_color)
 
 func _build_spin(page: VBoxContainer) -> void:
+	var instructions := Label.new()
+	instructions.text = "Choose a stake · Each sector has an equal chance · Payouts return to your balance."
+	instructions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	instructions.add_theme_color_override("font_color", IVORY)
+	page.add_child(instructions)
+	var wager_title := Label.new()
+	wager_title.text = "SELECT YOUR STAKE"
+	wager_title.add_theme_font_size_override("font_size", 16)
+	wager_title.add_theme_color_override("font_color", GOLD)
+	page.add_child(wager_title)
+	var wager_row := _wager_row(page)
 	var wheel := SpinWheelView.new()
-	wheel.custom_minimum_size = Vector2(500, 500)
+	wheel.name = "SpinWheel"
+	wheel.custom_minimum_size = Vector2(448, 448)
 	wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	page.add_child(wheel)
-	_wager_row(page)
+	var prize_guide := Label.new()
+	prize_guide.text = "0×  ·  0×  ·  ½×  ·  ½×  ·  1×  ·  1×  ·  3×"
+	prize_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prize_guide.add_theme_font_size_override("font_size", 16)
+	prize_guide.add_theme_color_override("font_color", GOLD)
+	page.add_child(prize_guide)
 	var status := Label.new()
-	status.text = "Bet 100 • Net = wager × multiplier - wager"
+	status.text = "Place your stake and test your fortune."
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_color_override("font_color", IVORY)
 	page.add_child(status)
 	var spin := Button.new()
-	spin.text = "SPIN"
+	spin.text = "SPIN FOR %d" % wager
+	spin.custom_minimum_size = Vector2(0, 62)
+	spin.add_theme_font_size_override("font_size", 20)
 	spin.pressed.connect(func() -> void:
 		if wheel_busy:
 			return
-		if not Wallet.place_bet(wager, "Spin Wheel"):
+		var round_wager: int = wager
+		if not Wallet.place_bet(round_wager, "Spin Wheel"):
 			_toast("Insufficient virtual points"); return
 		wheel_busy = true
 		spin.disabled = true
+		for wager_button in wager_row.get_children():
+			(wager_button as Button).disabled = true
 		var outcome: Dictionary = wheel.pick_outcome()
 		wheel.spin_to(outcome["index"])
 		await wheel.finished
-		var payout: int = 0
-		if str(outcome["label"]) == "0.5x":
-			payout = int(wager * 0.5)
-		else:
-			payout = wager * int(outcome["multiplier"])
-		var net: int = payout - wager
-		if net > 0:
-			Wallet.award(net, "Spin Wheel win")
-		status.text = "%s • Net %+d" % [outcome["label"], net]
-		Wallet.record_game("Spin Wheel", outcome["label"], wager, net)
+		if not is_instance_valid(wheel) or wheel.cancelled:
+			Wallet.award(round_wager, "Spin Wheel cancelled refund")
+			wheel_busy = false
+			return
+		var payout: int = roundi(round_wager * float(outcome["multiplier"]))
+		var net: int = payout - round_wager
+		if payout > 0:
+			Wallet.award(payout, "Spin Wheel payout")
+		status.text = "%s  ·  Paid %d  ·  Net %+d" % [outcome["label"], payout, net]
+		status.add_theme_color_override("font_color", GOLD if net >= 0 else Color("#F0A29A"))
+		Wallet.record_game("Spin Wheel", outcome["label"], round_wager, net)
 		spin.disabled = false
+		for wager_button in wager_row.get_children():
+			(wager_button as Button).disabled = false
 		wheel_busy = false
 	)
+	wheel.tree_exited.connect(func() -> void: wheel_busy = false)
+	for wager_button in wager_row.get_children():
+		(wager_button as Button).pressed.connect(func() -> void: spin.text = "SPIN FOR %d" % wager)
 	_style_button(spin)
 	page.add_child(spin)
 
@@ -836,42 +928,42 @@ class SpinWheelView:
 	extends Control
 	signal finished
 	var spinning := false
+	var cancelled := false
+	const WHEEL_COLORS: Array[Color] = [
+		Color("#9C1837"), Color("#52157C"), Color("#B6233D"),
+		Color("#178B88"), Color("#D56E16"), Color("#B32030"),
+		Color("#4C9B36"),
+	]
 	var segments: Array[Dictionary] = [
-		{"label": "0x", "multiplier": 0, "weight": 12},
-		{"label": "0.5x", "multiplier": 0, "weight": 12},
-		{"label": "1x", "multiplier": 1, "weight": 20},
-		{"label": "2x", "multiplier": 2, "weight": 18},
-		{"label": "3x", "multiplier": 3, "weight": 12},
-		{"label": "5x", "multiplier": 5, "weight": 8},
-		{"label": "BONUS", "multiplier": 10, "weight": 3},
+		{"label": "0x", "multiplier": 0.0},
+		{"label": "0x", "multiplier": 0.0},
+		{"label": "0.5x", "multiplier": 0.5},
+		{"label": "0.5x", "multiplier": 0.5},
+		{"label": "1x", "multiplier": 1.0},
+		{"label": "1x", "multiplier": 1.0},
+		{"label": "3x", "multiplier": 3.0},
 	]
 	var rotation_angle := 0.0
 
 	func _ready() -> void:
+		rotation_angle = PI / segments.size()
 		queue_redraw()
 
+	func _exit_tree() -> void:
+		cancelled = true
+		if spinning:
+			finished.emit()
+
 	func pick_outcome() -> Dictionary:
-		var total := 0
-		for segment in segments:
-			total += int(segment["weight"])
-		var roll := randi_range(1, total)
-		var cumulative := 0
-		for i in range(segments.size()):
-			cumulative += int(segments[i]["weight"])
-			if roll <= cumulative:
-				var result: Dictionary = segments[i].duplicate()
-				result["index"] = i
-				if str(result["label"]) == "0.5x":
-					result["multiplier"] = 0
-				return result
-		var fallback: Dictionary = segments[0].duplicate()
-		fallback["index"] = 0
-		return fallback
+		var index := randi_range(0, segments.size() - 1)
+		var result: Dictionary = segments[index].duplicate()
+		result["index"] = index
+		return result
 
 	func spin_to(index: int) -> void:
 		spinning = true
 		var segment_angle := TAU / segments.size()
-		var target := TAU * 5.0 + (PI / 2.0 - (index + 0.5) * segment_angle) - fmod(rotation_angle, TAU)
+		var target := TAU * 5.0 - (float(index) + 0.5) * segment_angle - fposmod(rotation_angle, TAU)
 		var tween := create_tween()
 		tween.set_ease(Tween.EASE_OUT)
 		tween.set_trans(Tween.TRANS_CUBIC)
@@ -889,23 +981,40 @@ class SpinWheelView:
 
 	func _draw() -> void:
 		var center: Vector2 = size / 2.0
-		var radius: float = min(size.x, size.y) * 0.42
-		draw_circle(center, radius + 18, GOLD)
-		draw_circle(center, radius + 11, EMERALD_DARK)
+		var diameter: float = min(size.x, size.y) * 0.94
+		var radius: float = diameter * 0.39
 		var segment_angle := TAU / segments.size()
+		draw_set_transform(center, rotation_angle, Vector2.ONE)
 		for i in range(segments.size()):
-			var a0 := rotation_angle + i * segment_angle
-			var points := PackedVector2Array()
-			points.append(center)
-			for j in range(18):
-				var a := a0 + segment_angle * j / 17.0
-				points.append(center + Vector2(cos(a), sin(a)) * radius)
-			var segment_color := EMERALD if i % 2 == 0 else Color("#1E5A48")
-			draw_colored_polygon(points, segment_color)
-			draw_line(center, center + Vector2(cos(a0), sin(a0)) * radius, GOLD, 2)
-			var mid := a0 + segment_angle * 0.5
-			var text_pos: Vector2 = center + Vector2(cos(mid), sin(mid)) * radius * 0.68
-			draw_string(ThemeDB.fallback_font, text_pos - Vector2(28, 8), str(segments[i]["label"]), HORIZONTAL_ALIGNMENT_CENTER, 56, 20, IVORY)
-		draw_circle(center, radius * 0.12, GOLD)
-		var pointer := PackedVector2Array([center + Vector2(0, -radius - 30), center + Vector2(-20, -radius - 4), center + Vector2(20, -radius - 4)])
-		draw_colored_polygon(pointer, MUTED_RED)
+			var start_angle := -PI / 2.0 + float(i) * segment_angle
+			var points := PackedVector2Array([Vector2.ZERO])
+			for point_index in range(13):
+				var angle := start_angle + segment_angle * point_index / 12.0
+				points.append(Vector2(cos(angle), sin(angle)) * radius)
+			draw_colored_polygon(points, WHEEL_COLORS[i])
+			var divider_end := Vector2(cos(start_angle), sin(start_angle)) * radius
+			draw_line(Vector2.ZERO, divider_end, Color("#E6B54F"), 2.0, true)
+		draw_circle(Vector2.ZERO, radius * 0.25, Color("#3B2410"))
+		draw_texture_rect(SPIN_WHEEL_RIM, Rect2(Vector2(-diameter * 0.5, -diameter * 0.5), Vector2(diameter, diameter)), false)
+		draw_texture_rect(SPIN_WHEEL_HUB, Rect2(Vector2(-diameter * 0.15, -diameter * 0.15), Vector2(diameter * 0.3, diameter * 0.3)), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for i in range(segments.size()):
+			var mid := rotation_angle - PI / 2.0 + (float(i) + 0.5) * segment_angle
+			var text_pos: Vector2 = center + Vector2(cos(mid), sin(mid)) * radius * 0.66
+			var label := str(segments[i]["label"])
+			draw_string_outline(ThemeDB.fallback_font, text_pos + Vector2(-34, 7), label, HORIZONTAL_ALIGNMENT_CENTER, 68, 19, 4, Color("#29160A"))
+			draw_string(ThemeDB.fallback_font, text_pos + Vector2(-34, 7), label, HORIZONTAL_ALIGNMENT_CENTER, 68, 19, Color("#FFF4C8"))
+		var pointer_tip := center + Vector2(0, -radius + 14)
+		var pointer_base_y := center.y - radius - 30
+		var pointer := PackedVector2Array([
+			pointer_tip,
+			Vector2(center.x - 25, pointer_base_y),
+			Vector2(center.x + 25, pointer_base_y),
+		])
+		draw_colored_polygon(pointer, Color("#5A190E"))
+		var pointer_inner := PackedVector2Array([
+			pointer_tip + Vector2(0, -2),
+			Vector2(center.x - 19, pointer_base_y + 4),
+			Vector2(center.x + 19, pointer_base_y + 4),
+		])
+		draw_colored_polygon(pointer_inner, Color("#E9B94F"))

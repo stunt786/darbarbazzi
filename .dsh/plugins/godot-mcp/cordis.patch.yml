@@ -1,0 +1,14 @@
+- insert:
+    - id: godot-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: godot
+        transport: stdio
+        command: /usr/bin/node
+        args:
+          - /home/prakash/godot/darbarbazzi/darbar-bazzi/.dsh/plugins/godot-mcp/vendor/node_modules/@coding-solo/godot-mcp/build/index.js
+        cwd: /home/prakash/godot/darbarbazzi/darbar-bazzi/.dsh/plugins/godot-mcp
+        env:
+          GODOT_PATH: /usr/local/bin/Godot_v4.8-stable_linux.x86_64
+        startupTimeoutMs: 60000
+        failOnStartupError: true
