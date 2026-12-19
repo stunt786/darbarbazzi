@@ -1,0 +1,41 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/daily_reward_chest.png" id="2_chest"]
+
+[node name="RewardCard" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 96)
+size_flags_horizontal = 3
+theme = ExtResource("1_theme")
+
+[node name="RewardLayout" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RewardIcon" type="TextureRect" parent="RewardLayout"]
+custom_minimum_size = Vector2(56, 64)
+layout_mode = 2
+texture = ExtResource("2_chest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RewardCopy" type="VBoxContainer" parent="RewardLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RewardTitle" type="Label" parent="RewardLayout/RewardCopy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 15
+text = "Daily Reward"
+
+[node name="RewardSubtitle" type="Label" parent="RewardLayout/RewardCopy"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "+200 points"
+
+[node name="ClaimButton" type="Button" parent="RewardLayout"]
+custom_minimum_size = Vector2(76, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "CLAIM"

@@ -1,0 +1,57 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_trophy.png" id="2_trophy"]
+
+[node name="LeaderboardCard" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 214)
+size_flags_horizontal = 3
+theme = ExtResource("1_theme")
+
+[node name="LeaderboardLayout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="LeaderboardHeading" type="HBoxContainer" parent="LeaderboardLayout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LeaderboardTrophy" type="TextureRect" parent="LeaderboardLayout/LeaderboardHeading"]
+custom_minimum_size = Vector2(25, 27)
+layout_mode = 2
+texture = ExtResource("2_trophy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeaderboardHeadingLabel" type="Label" parent="LeaderboardLayout/LeaderboardHeading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 12
+text = "LEADERS"
+
+[node name="LeaderOne" type="Label" parent="LeaderboardLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "1  RoyalKing   125k"
+
+[node name="LeaderTwo" type="Label" parent="LeaderboardLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "2  GameMaster  98k"
+
+[node name="LeaderThree" type="Label" parent="LeaderboardLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "3  LuckyPlayer 87k"
+
+[node name="LeaderYou" type="Label" parent="LeaderboardLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "4  You"
+
+[node name="LeaderboardButton" type="Button" parent="LeaderboardLayout"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "LEADERBOARD  >"

@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_gift.png" id="2_gift"]
+
+[node name="Promo" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 88)
+theme = ExtResource("1_theme")
+
+[node name="PromoLayout" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PromoGift" type="TextureRect" parent="PromoLayout"]
+custom_minimum_size = Vector2(48, 52)
+layout_mode = 2
+texture = ExtResource("2_gift")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PromoText" type="Label" parent="PromoLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "Complete Daily Missions\nEarn exciting rewards!"
+vertical_alignment = 1
+
+[node name="RewardsButton" type="Button" parent="PromoLayout"]
+custom_minimum_size = Vector2(100, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "REWARDS  >"

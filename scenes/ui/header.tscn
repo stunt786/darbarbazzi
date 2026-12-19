@@ -1,0 +1,121 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/player_portrait.png" id="2_portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_coin.png" id="3_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_add.png" id="4_add"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_bell.png" id="5_bell"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_settings.png" id="6_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.027, 0.118, 0.094, 1)
+border_width_bottom = 2
+border_color = Color(0.867, 0.733, 0.447, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wallet"]
+bg_color = Color(0.051, 0.192, 0.149, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.867, 0.733, 0.447, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+content_margin_left = 7.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+
+[node name="Header" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 88)
+theme = ExtResource("1_theme")
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 7
+
+[node name="HeaderRow" type="HBoxContainer" parent="HeaderMargin"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Avatar" type="TextureRect" parent="HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(58, 68)
+layout_mode = 2
+texture = ExtResource("2_portrait")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PlayerInfo" type="VBoxContainer" parent="HeaderMargin/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="PlayerName" type="Label" parent="HeaderMargin/HeaderRow/PlayerInfo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Vikram"
+
+[node name="LevelRow" type="HBoxContainer" parent="HeaderMargin/HeaderRow/PlayerInfo"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LevelLabel" type="Label" parent="HeaderMargin/HeaderRow/PlayerInfo/LevelRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 12
+text = "Lv.12"
+
+[node name="Experience" type="ProgressBar" parent="HeaderMargin/HeaderRow/PlayerInfo/LevelRow"]
+custom_minimum_size = Vector2(76, 11)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1500.0
+value = 720.0
+show_percentage = false
+
+[node name="WalletPill" type="PanelContainer" parent="HeaderMargin/HeaderRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wallet")
+
+[node name="WalletRow" type="HBoxContainer" parent="HeaderMargin/HeaderRow/WalletPill"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CoinIcon" type="TextureRect" parent="HeaderMargin/HeaderRow/WalletPill/WalletRow"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("3_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BalanceLabel" type="Label" parent="HeaderMargin/HeaderRow/WalletPill/WalletRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "2500"
+
+[node name="AddButton" type="TextureButton" parent="HeaderMargin/HeaderRow/WalletPill/WalletRow"]
+custom_minimum_size = Vector2(27, 30)
+layout_mode = 2
+texture_normal = ExtResource("4_add")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BellButton" type="TextureButton" parent="HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(34, 40)
+layout_mode = 2
+texture_normal = ExtResource("5_bell")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SettingsButton" type="TextureButton" parent="HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(34, 40)
+layout_mode = 2
+texture_normal = ExtResource("6_settings")
+ignore_texture_size = true
+stretch_mode = 5

@@ -1,0 +1,60 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_trophy.png" id="2_trophy"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/player_portrait.png" id="3_portrait"]
+
+[node name="ProfileCard" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 214)
+size_flags_horizontal = 3
+theme = ExtResource("1_theme")
+
+[node name="ProfileLayout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ProfileHeading" type="HBoxContainer" parent="ProfileLayout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ProfileTrophy" type="TextureRect" parent="ProfileLayout/ProfileHeading"]
+custom_minimum_size = Vector2(25, 27)
+layout_mode = 2
+texture = ExtResource("2_trophy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ProfileHeadingLabel" type="Label" parent="ProfileLayout/ProfileHeading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 12
+text = "PROFILE"
+
+[node name="ProfilePlayer" type="HBoxContainer" parent="ProfileLayout"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ProfilePortrait" type="TextureRect" parent="ProfileLayout/ProfilePlayer"]
+custom_minimum_size = Vector2(47, 60)
+layout_mode = 2
+texture = ExtResource("3_portrait")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ProfileDetails" type="Label" parent="ProfileLayout/ProfilePlayer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Vikram\nLevel 12\n0 games"
+vertical_alignment = 1
+
+[node name="ProfileStats" type="Label" parent="ProfileLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Win rate  0%"
+
+[node name="ProfileButton" type="Button" parent="ProfileLayout"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "VIEW PROFILE  >"

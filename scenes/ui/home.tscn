@@ -1,0 +1,75 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/brand_banner.tscn" id="2_brand"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/daily_reward.tscn" id="3_reward"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/streak_card.tscn" id="4_streak"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/games_section.tscn" id="5_games"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/profile_summary.tscn" id="6_profile"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/mission_summary.tscn" id="7_missions"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/leaderboard_summary.tscn" id="8_leaderboard"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home/reward_banner.tscn" id="9_promo"]
+
+[node name="HomePage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_scroll_mode = 0
+
+[node name="Page" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Outer" type="MarginContainer" parent="Scroll/Page"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Page/Outer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Brand" parent="Scroll/Page/Outer/Content" instance=ExtResource("2_brand")]
+layout_mode = 2
+
+[node name="DailyRow" type="HBoxContainer" parent="Scroll/Page/Outer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RewardCard" parent="Scroll/Page/Outer/Content/DailyRow" instance=ExtResource("3_reward")]
+layout_mode = 2
+
+[node name="StreakCard" parent="Scroll/Page/Outer/Content/DailyRow" instance=ExtResource("4_streak")]
+layout_mode = 2
+
+[node name="GamesSection" parent="Scroll/Page/Outer/Content" instance=ExtResource("5_games")]
+layout_mode = 2
+
+[node name="SummaryRow" type="HBoxContainer" parent="Scroll/Page/Outer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProfileCard" parent="Scroll/Page/Outer/Content/SummaryRow" instance=ExtResource("6_profile")]
+layout_mode = 2
+
+[node name="MissionCard" parent="Scroll/Page/Outer/Content/SummaryRow" instance=ExtResource("7_missions")]
+layout_mode = 2
+
+[node name="LeaderboardCard" parent="Scroll/Page/Outer/Content/SummaryRow" instance=ExtResource("8_leaderboard")]
+layout_mode = 2
+
+[node name="Promo" parent="Scroll/Page/Outer/Content" instance=ExtResource("9_promo")]
+layout_mode = 2

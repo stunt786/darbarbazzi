@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/nav_home.png" id="2_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/nav_games.png" id="3_games"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/nav_wallet.png" id="4_wallet"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/nav_rewards.png" id="5_rewards"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/nav_leaderboard.png" id="6_more"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav"]
+bg_color = Color(0.024, 0.102, 0.078, 1)
+border_width_top = 2
+border_color = Color(0.867, 0.733, 0.447, 1)
+
+[node name="BottomNav" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 82)
+theme = ExtResource("1_theme")
+theme_override_styles/panel = SubResource("StyleBoxFlat_nav")
+
+[node name="NavRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="NavHome" type="TextureButton" parent="NavRow"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+texture_normal = ExtResource("2_home")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="NavGames" type="TextureButton" parent="NavRow"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+texture_normal = ExtResource("3_games")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="NavWallet" type="TextureButton" parent="NavRow" unique_id=672298813]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+texture_normal = ExtResource("4_wallet")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="NavRewards" type="TextureButton" parent="NavRow"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+texture_normal = ExtResource("5_rewards")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="NavMore" type="TextureButton" parent="NavRow"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+texture_normal = ExtResource("6_more")
+ignore_texture_size = true
+stretch_mode = 5

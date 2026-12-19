@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/brand_plaque.png" id="2_brand"]
+
+[node name="Brand" type="TextureRect"]
+custom_minimum_size = Vector2(0, 192)
+theme = ExtResource("1_theme")
+texture = ExtResource("2_brand")
+expand_mode = 1
+stretch_mode = 5

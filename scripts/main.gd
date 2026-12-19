@@ -6,28 +6,37 @@ const GOLD := Color("#DDBB72")
 const IVORY := Color("#FFF8E8")
 const SURFACE := Color("#173F34")
 const MUTED_RED := Color("#A84C45")
+const UI_THEME := preload("res://assets/ui/home/home_theme.tres")
 const BRAND_ART := preload("res://assets/ui/home/brand_plaque.png")
 const REWARD_ART := preload("res://assets/ui/home/daily_reward_chest.png")
 const PROFILE_ART := preload("res://assets/ui/home/player_portrait.png")
 const SPIN_WHEEL_RIM := preload("res://assets/ui/home/gameplay/spin_wheel_rim.png")
 const SPIN_WHEEL_HUB := preload("res://assets/ui/home/gameplay/spin_wheel_hub.png")
+const COIN_ART := preload("res://assets/ui/home/extracted/icon_coin.png")
+const ADD_ART := preload("res://assets/ui/home/extracted/icon_add.png")
+const BELL_ART := preload("res://assets/ui/home/extracted/icon_bell.png")
+const SETTINGS_ART := preload("res://assets/ui/home/extracted/icon_settings.png")
+const FIRE_ART := preload("res://assets/ui/home/extracted/icon_fire.png")
+const GIFT_ART := preload("res://assets/ui/home/extracted/icon_gift.png")
+const TROPHY_ART := preload("res://assets/ui/home/extracted/icon_trophy.png")
 const GAME_ART := {
 	"Spin Wheel": preload("res://assets/ui/home/game_spin_wheel.png"),
 	"Teen Patti": preload("res://assets/ui/home/game_teen_patti.png"),
 	"Andar Bahar": preload("res://assets/ui/home/game_andar_bahar.png"),
 	"Jhandi Munda": preload("res://assets/ui/home/game_jhandi_munda.png"),
 }
-const NAV_ART := {
-	"home": preload("res://assets/ui/home/extracted/icon_home.png"),
-	"games": preload("res://assets/ui/home/extracted/icon_games.png"),
-	"wallet": preload("res://assets/ui/home/extracted/icon_wallet.png"),
-	"profile": preload("res://assets/ui/home/extracted/icon_trophy.png"),
-}
+const NAV_ART := [
+	preload("res://assets/ui/home/nav_home.png"),
+	preload("res://assets/ui/home/nav_games.png"),
+	preload("res://assets/ui/home/nav_wallet.png"),
+	preload("res://assets/ui/home/nav_rewards.png"),
+	preload("res://assets/ui/home/nav_leaderboard.png"),
+]
 
-var content: VBoxContainer
-var header: HBoxContainer
-var balance_label: Label
-var game_content: Control
+@onready var balance_label: Label = $Shell/Header/HeaderMargin/HeaderRow/WalletPill/WalletRow/BalanceLabel
+@onready var home_page: Control = $Shell/GameContent/HomePage
+@onready var game_content: Control = $Shell/GameContent/DynamicPage
+@onready var game_row: HBoxContainer = $Shell/GameContent/HomePage/Scroll/Page/Outer/Content/GamesSection/GamesScroll/GameRow
 var wager: int = 100
 var selected_game := ""
 var wheel_busy := false
@@ -36,115 +45,95 @@ var jhandi_selected: Array[String] = []
 func _ready() -> void:
 	_build_theme()
 	Wallet.balance_changed.connect(_on_balance_changed)
+	_bind_scene_ui()
 	var backdrop := RoyalBackdrop.new()
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	move_child(backdrop, 0)
-	_build_shell()
 	show_home()
 
 func _build_theme() -> void:
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = EMERALD_DARK
-	add_theme_stylebox_override("panel", bg)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#10362B")
-	sb.border_width_left = 2
-	sb.border_width_top = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.border_color = Color("#B9954F")
-	sb.corner_radius_top_left = 18
-	sb.corner_radius_top_right = 18
-	sb.corner_radius_bottom_left = 18
-	sb.corner_radius_bottom_right = 18
-	sb.shadow_color = Color(0, 0, 0, 0.28)
-	sb.shadow_size = 6
-	sb.shadow_offset = Vector2(0, 3)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
-	theme = Theme.new()
-	theme.set_stylebox("panel", "Panel", sb)
+	theme = UI_THEME
 
-func _build_shell() -> void:
-	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 0)
-	add_child(root)
+func _bind_scene_ui() -> void:
+	$Shell/Header/HeaderMargin/HeaderRow/Avatar.texture = PROFILE_ART
+	$Shell/Header/HeaderMargin/HeaderRow/WalletPill/WalletRow/CoinIcon.texture = COIN_ART
+	$Shell/Header/HeaderMargin/HeaderRow/WalletPill/WalletRow/AddButton.texture_normal = ADD_ART
+	$Shell/Header/HeaderMargin/HeaderRow/BellButton.texture_normal = BELL_ART
+	$Shell/Header/HeaderMargin/HeaderRow/SettingsButton.texture_normal = SETTINGS_ART
+	$Shell/BottomNav/NavRow/NavHome.texture_normal = NAV_ART[0]
+	$Shell/BottomNav/NavRow/NavGames.texture_normal = NAV_ART[1]
+	$Shell/BottomNav/NavRow/NavWallet.texture_normal = NAV_ART[2]
+	$Shell/BottomNav/NavRow/NavRewards.texture_normal = NAV_ART[3]
+	$Shell/BottomNav/NavRow/NavMore.texture_normal = NAV_ART[4]
 
-	header = HBoxContainer.new()
-	header.custom_minimum_size.y = 82
-	header.add_theme_constant_override("separation", 12)
-	var header_bg := PanelContainer.new()
-	header_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var hdr_style := StyleBoxFlat.new()
-	hdr_style.bg_color = EMERALD
-	hdr_style.border_width_bottom = 2
-	hdr_style.border_color = GOLD
-	header_bg.add_theme_stylebox_override("panel", hdr_style)
-	header_bg.add_child(header)
-	root.add_child(header_bg)
-	var header_margin := MarginContainer.new()
-	header_margin.add_theme_constant_override("margin_left", 18)
-	header_margin.add_theme_constant_override("margin_right", 18)
-	header_margin.add_theme_constant_override("margin_top", 12)
-	header_margin.add_theme_constant_override("margin_bottom", 8)
-	header_bg.remove_child(header)
-	header_margin.add_child(header)
-	header_bg.add_child(header_margin)
+	var home_path := "Shell/GameContent/HomePage/Scroll/Page/Outer/Content/"
+	get_node(home_path + "Brand").texture = BRAND_ART
+	get_node(home_path + "DailyRow/RewardCard/RewardLayout/RewardIcon").texture = REWARD_ART
+	get_node(home_path + "DailyRow/StreakCard/StreakLayout/FireIcon").texture = FIRE_ART
+	get_node(home_path + "SummaryRow/ProfileCard/ProfileLayout/ProfileHeading/ProfileTrophy").texture = TROPHY_ART
+	get_node(home_path + "SummaryRow/ProfileCard/ProfileLayout/ProfilePlayer/ProfilePortrait").texture = PROFILE_ART
+	get_node(home_path + "SummaryRow/MissionCard/MissionLayout/MissionHeading/MissionGift").texture = GIFT_ART
+	get_node(home_path + "SummaryRow/LeaderboardCard/LeaderboardLayout/LeaderboardHeading/LeaderboardTrophy").texture = TROPHY_ART
+	get_node(home_path + "Promo/PromoLayout/PromoGift").texture = GIFT_ART
 
-	var avatar := TextureRect.new()
-	avatar.texture = PROFILE_ART
-	avatar.custom_minimum_size = Vector2(50, 50)
-	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	header.add_child(avatar)
+	var claim_button := get_node(home_path + "DailyRow/RewardCard/RewardLayout/ClaimButton") as Button
+	_style_button(claim_button)
+	claim_button.pressed.connect(_claim_reward)
+	var view_all_button := get_node(home_path + "GamesSection/GamesHeader/ViewAllGames") as Button
+	_style_button(view_all_button, false)
+	view_all_button.pressed.connect(show_games)
+	var profile_button := get_node(home_path + "SummaryRow/ProfileCard/ProfileLayout/ProfileButton") as Button
+	_style_button(profile_button, false)
+	profile_button.pressed.connect(show_profile)
+	var mission_button := get_node(home_path + "SummaryRow/MissionCard/MissionLayout/MissionButton") as Button
+	_style_button(mission_button, false)
+	mission_button.pressed.connect(show_rewards)
+	var leaderboard_button := get_node(home_path + "SummaryRow/LeaderboardCard/LeaderboardLayout/LeaderboardButton") as Button
+	_style_button(leaderboard_button, false)
+	leaderboard_button.pressed.connect(show_profile)
+	var rewards_button := get_node(home_path + "Promo/PromoLayout/RewardsButton") as Button
+	_style_button(rewards_button)
+	rewards_button.pressed.connect(show_rewards)
 
-	var title := Label.new()
-	title.text = "DARBAR BAZZI"
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", GOLD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
+	$Shell/Header/HeaderMargin/HeaderRow/WalletPill/WalletRow/AddButton.pressed.connect(func() -> void:
+		_toast("Virtual points cannot be purchased")
+	)
+	$Shell/Header/HeaderMargin/HeaderRow/BellButton.pressed.connect(func() -> void:
+		_toast("You are all caught up")
+	)
+	$Shell/Header/HeaderMargin/HeaderRow/SettingsButton.pressed.connect(show_profile)
+	$Shell/BottomNav/NavRow/NavHome.pressed.connect(show_home)
+	$Shell/BottomNav/NavRow/NavGames.pressed.connect(show_games)
+	$Shell/BottomNav/NavRow/NavWallet.pressed.connect(show_wallet)
+	$Shell/BottomNav/NavRow/NavRewards.pressed.connect(show_rewards)
+	$Shell/BottomNav/NavRow/NavMore.pressed.connect(show_profile)
 
-	balance_label = Label.new()
-	balance_label.text = "◆ %d" % Wallet.balance
-	balance_label.add_theme_font_size_override("font_size", 20)
-	balance_label.add_theme_color_override("font_color", IVORY)
-	header.add_child(balance_label)
+	for child in game_row.get_children():
+		var card := child as GameCard
+		if card == null:
+			push_error("Home GameRow contains a node that is not a GameCard: %s" % child.name)
+			continue
+		card.set_artwork(GAME_ART[card.game_name])
+		card.play_requested.connect(open_game)
+		_style_button(card.play_button)
 
-	game_content = Control.new()
-	game_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(game_content)
+	_update_home_stats()
 
-	var nav := HBoxContainer.new()
-	nav.custom_minimum_size.y = 86
-	nav.add_theme_constant_override("separation", 2)
-	for item in [["HOME", "home"], ["GAMES", "games"], ["WALLET", "wallet"], ["PROFILE", "profile"]]:
-		var button := Button.new()
-		button.text = item[0]
-		button.icon = _scaled_icon(NAV_ART[item[1]], 32)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(func() -> void:
-			if item[1] == "home":
-				show_home()
-			elif item[1] == "games":
-				show_games()
-			elif item[1] == "wallet":
-				show_wallet()
-			else:
-				show_profile()
-		)
-		_style_button(button, false)
-		nav.add_child(button)
-	root.add_child(nav)
+func _update_home_stats() -> void:
+	var home_path := "Shell/GameContent/HomePage/Scroll/Page/Outer/Content/"
+	var games_played: int = Wallet.stats["games_played"]
+	var wins: int = Wallet.stats["wins"]
+	var win_rate: int = roundi(100.0 * wins / games_played) if games_played > 0 else 0
+	get_node(home_path + "SummaryRow/ProfileCard/ProfileLayout/ProfilePlayer/ProfileDetails").text = "Vikram\nLevel 12\n%d games" % games_played
+	get_node(home_path + "SummaryRow/ProfileCard/ProfileLayout/ProfileStats").text = "Win rate  %d%%" % win_rate
+	get_node(home_path + "SummaryRow/LeaderboardCard/LeaderboardLayout/LeaderYou").text = "4  You   %dk" % floori(float(Wallet.balance) / 1000.0)
 
 func _on_balance_changed(_value: int) -> void:
 	if is_instance_valid(balance_label):
-		balance_label.text = "◆ %d" % Wallet.balance
+		balance_label.text = str(Wallet.balance)
+		_update_home_stats()
 
 func _scaled_icon(source: Texture2D, max_size: int) -> Texture2D:
 	var image := source.get_image()
@@ -159,6 +148,11 @@ func _scaled_icon(source: Texture2D, max_size: int) -> Texture2D:
 func _clear_content() -> void:
 	for child in game_content.get_children():
 		child.queue_free()
+
+func _show_dynamic_content() -> void:
+	home_page.hide()
+	game_content.show()
+	_clear_content()
 
 func _make_scroll() -> ScrollContainer:
 	var scroll := ScrollContainer.new()
@@ -191,7 +185,7 @@ func _make_page(title: String) -> VBoxContainer:
 
 func _panel() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", theme.get_stylebox("panel", "Panel"))
+	panel.add_theme_stylebox_override("panel", theme.get_stylebox("panel", "PanelContainer"))
 	return panel
 
 func _style_button(button: Button, primary: bool = true) -> void:
@@ -215,81 +209,14 @@ func _style_button(button: Button, primary: bool = true) -> void:
 	pressed.bg_color = Color("#C89D4F") if primary else Color("#0A2A22")
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_color_override("font_color", EMERALD_DARK if primary else IVORY)
-	button.add_theme_font_size_override("font_size", 16)
-	button.custom_minimum_size.y = 54
+	if button.custom_minimum_size.y == 0:
+		button.custom_minimum_size.y = 54
 
 func show_home() -> void:
 	selected_game = ""
 	_clear_content()
-	var page := _make_page("YOUR ROYAL LOBBY")
-	var brand := TextureRect.new()
-	brand.texture = BRAND_ART
-	brand.custom_minimum_size = Vector2(400, 220)
-	brand.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	page.add_child(brand)
-
-	var reward := _panel()
-	var reward_box := HBoxContainer.new()
-	reward_box.add_theme_constant_override("separation", 12)
-	reward.add_child(reward_box)
-	var reward_icon := TextureRect.new()
-	reward_icon.texture = REWARD_ART
-	reward_icon.custom_minimum_size = Vector2(72, 72)
-	reward_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	reward_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	reward_box.add_child(reward_icon)
-	var reward_copy := VBoxContainer.new()
-	reward_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	reward_box.add_child(reward_copy)
-	var reward_text := Label.new()
-	reward_text.text = "DAILY DARBAR REWARD"
-	reward_text.add_theme_font_size_override("font_size", 16)
-	reward_text.add_theme_color_override("font_color", GOLD)
-	reward_copy.add_child(reward_text)
-	var reward_subtitle := Label.new()
-	reward_subtitle.text = "Claim 200 virtual points"
-	reward_subtitle.add_theme_color_override("font_color", IVORY)
-	reward_copy.add_child(reward_subtitle)
-	var claim := Button.new()
-	claim.text = "CLAIM"
-	claim.custom_minimum_size = Vector2(104, 52)
-	claim.pressed.connect(_claim_reward)
-	_style_button(claim)
-	reward_box.add_child(claim)
-	page.add_child(reward)
-
-	var featured := Label.new()
-	featured.text = "FEATURED TABLES"
-	featured.add_theme_font_size_override("font_size", 19)
-	featured.add_theme_color_override("font_color", GOLD)
-	page.add_child(featured)
-
-	var games_grid := GridContainer.new()
-	games_grid.columns = 2
-	games_grid.add_theme_constant_override("h_separation", 12)
-	games_grid.add_theme_constant_override("v_separation", 12)
-	page.add_child(games_grid)
-	for game in [["Spin Wheel", "Fortune & fate"], ["Teen Patti", "Three-card royal table"], ["Andar Bahar", "Classic dealer duel"], ["Jhandi Munda", "Six dice, one symbol"]]:
-		games_grid.add_child(_game_card(game[0], game[1]))
-
-	var record := _panel()
-	var record_row := HBoxContainer.new()
-	record_row.add_theme_constant_override("separation", 14)
-	record.add_child(record_row)
-	var crown := TextureRect.new()
-	crown.texture = preload("res://assets/ui/home/extracted/icon_crown.png")
-	crown.custom_minimum_size = Vector2(54, 54)
-	crown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	crown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	record_row.add_child(crown)
-	var record_text := Label.new()
-	record_text.text = "ROYAL RECORD\n%d games played  •  %d wins" % [Wallet.stats["games_played"], Wallet.stats["wins"]]
-	record_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	record_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	record_text.add_theme_color_override("font_color", IVORY)
-	record_row.add_child(record_text)
-	page.add_child(record)
+	game_content.hide()
+	home_page.show()
 
 func _claim_reward() -> void:
 	if Wallet.daily_reward():
@@ -297,43 +224,82 @@ func _claim_reward() -> void:
 	else:
 		_toast("Today's reward is already claimed")
 
-func _game_card(name: String, description: String) -> PanelContainer:
+func _summary_heading(icon: Texture2D, text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var symbol := TextureRect.new()
+	symbol.texture = icon
+	symbol.custom_minimum_size = Vector2(25, 27)
+	symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(symbol)
+	var title := Label.new()
+	title.text = text
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 12)
+	title.add_theme_color_override("font_color", GOLD)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(title)
+	return row
+
+func _summary_button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.pressed.connect(action)
+	_style_button(button, false)
+	button.custom_minimum_size.y = 32
+	button.add_theme_font_size_override("font_size", 10)
+	return button
+
+func _mission_summary() -> PanelContainer:
 	var panel := _panel()
-	panel.custom_minimum_size = Vector2(300, 238)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size.y = 214
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 5)
 	panel.add_child(box)
-	var art := TextureRect.new()
-	art.texture = GAME_ART[name]
-	art.custom_minimum_size = Vector2(0, 126)
-	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	box.add_child(art)
-	var title := Label.new()
-	title.text = name
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var desc := Label.new()
-	desc.text = description
-	desc.add_theme_font_size_override("font_size", 13)
-	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.add_theme_color_override("font_color", IVORY)
-	box.add_child(title)
-	box.add_child(desc)
-	var play := Button.new()
-	play.text = "PLAY  ›"
-	play.custom_minimum_size.y = 42
-	play.pressed.connect(func() -> void: open_game(name))
-	_style_button(play)
-	box.add_child(play)
+	box.add_child(_summary_heading(GIFT_ART, "MISSIONS"))
+	for mission in ["Play Teen Patti", "Win Spin Wheel", "Play Andar Bahar"]:
+		var line := Label.new()
+		line.text = "%s\n0 / 1" % mission
+		line.add_theme_font_size_override("font_size", 10)
+		line.add_theme_color_override("font_color", IVORY)
+		box.add_child(line)
+	box.add_child(_summary_button("ALL MISSIONS  ›", show_rewards))
 	return panel
 
 func show_games() -> void:
 	show_home()
 
+func show_rewards() -> void:
+	_show_dynamic_content()
+	var page := _make_page("Daily Rewards")
+	var reward := _panel()
+	var reward_box := VBoxContainer.new()
+	reward_box.add_theme_constant_override("separation", 12)
+	reward.add_child(reward_box)
+	var chest := TextureRect.new()
+	chest.texture = REWARD_ART
+	chest.custom_minimum_size = Vector2(0, 150)
+	chest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	chest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	reward_box.add_child(chest)
+	var reward_copy := Label.new()
+	reward_copy.text = "Claim your daily chest\nEarn 200 virtual points"
+	reward_copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reward_copy.add_theme_font_size_override("font_size", 20)
+	reward_copy.add_theme_color_override("font_color", IVORY)
+	reward_box.add_child(reward_copy)
+	var claim := Button.new()
+	claim.text = "CLAIM DAILY REWARD"
+	claim.pressed.connect(_claim_reward)
+	_style_button(claim)
+	reward_box.add_child(claim)
+	page.add_child(reward)
+	page.add_child(_mission_summary())
+
 func show_wallet() -> void:
-	_clear_content()
+	_show_dynamic_content()
 	var page := _make_page("Virtual Wallet")
 	var balance := Label.new()
 	balance.text = "◆ %d\nVirtual, non-redeemable points" % Wallet.balance
@@ -367,7 +333,7 @@ func show_wallet() -> void:
 			page.add_child(item)
 
 func show_profile() -> void:
-	_clear_content()
+	_show_dynamic_content()
 	var page := _make_page("Player Profile")
 	var panel := _panel()
 	var box := VBoxContainer.new()
@@ -387,7 +353,7 @@ func show_profile() -> void:
 
 func open_game(name: String) -> void:
 	selected_game = name
-	_clear_content()
+	_show_dynamic_content()
 	var page := _make_page(name)
 	var back := Button.new()
 	back.text = "← LOBBY"

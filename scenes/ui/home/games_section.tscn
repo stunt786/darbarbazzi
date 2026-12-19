@@ -1,0 +1,69 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/game_spin_wheel.png" id="3_spin"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/game_teen_patti.png" id="4_patti"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/game_andar_bahar.png" id="5_andar"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/game_jhandi_munda.png" id="6_jhandi"]
+
+[node name="GamesSection" type="VBoxContainer"]
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 10
+
+[node name="GamesHeader" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="GamesTitle" type="Label" parent="GamesHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 20
+text = "OUR GAMES"
+
+[node name="ViewAllGames" type="Button" parent="GamesHeader"]
+custom_minimum_size = Vector2(100, 34)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "VIEW ALL  >"
+
+[node name="GamesScroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(0, 292)
+layout_mode = 2
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="GameRow" type="HBoxContainer" parent="GamesScroll"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpinWheelCard" parent="GamesScroll/GameRow" instance=ExtResource("2_card")]
+layout_mode = 2
+game_name = "Spin Wheel"
+description = "Try your luck!"
+artwork = ExtResource("3_spin")
+
+[node name="TeenPattiCard" parent="GamesScroll/GameRow" instance=ExtResource("2_card")]
+layout_mode = 2
+game_name = "Teen Patti"
+description = "Play & win big!"
+artwork = ExtResource("4_patti")
+
+[node name="AndarBaharCard" parent="GamesScroll/GameRow" instance=ExtResource("2_card")]
+layout_mode = 2
+game_name = "Andar Bahar"
+description = "Predict & win!"
+artwork = ExtResource("5_andar")
+
+[node name="JhandiMundaCard" parent="GamesScroll/GameRow" instance=ExtResource("2_card")]
+layout_mode = 2
+game_name = "Jhandi Munda"
+description = "Roll & win!"
+artwork = ExtResource("6_jhandi")
+
+[node name="PageDots" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 11
+text = "●   ●   ●   ●"
+horizontal_alignment = 1

@@ -1,0 +1,52 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/home/home_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/home/extracted/icon_gift.png" id="2_gift"]
+
+[node name="MissionCard" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 214)
+size_flags_horizontal = 3
+theme = ExtResource("1_theme")
+
+[node name="MissionLayout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="MissionHeading" type="HBoxContainer" parent="MissionLayout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MissionGift" type="TextureRect" parent="MissionLayout/MissionHeading"]
+custom_minimum_size = Vector2(25, 27)
+layout_mode = 2
+texture = ExtResource("2_gift")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MissionHeadingLabel" type="Label" parent="MissionLayout/MissionHeading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.867, 0.733, 0.447, 1)
+theme_override_font_sizes/font_size = 12
+text = "MISSIONS"
+
+[node name="MissionOne" type="Label" parent="MissionLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Play Teen Patti\n0 / 1"
+
+[node name="MissionTwo" type="Label" parent="MissionLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Win Spin Wheel\n0 / 1"
+
+[node name="MissionThree" type="Label" parent="MissionLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Play Andar Bahar\n0 / 1"
+
+[node name="MissionButton" type="Button" parent="MissionLayout"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "ALL MISSIONS  >"
